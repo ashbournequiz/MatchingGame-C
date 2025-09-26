@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Word Matching Game — Words Starting with C</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Inter, sans-serif;
+      background: #fffde7; /* pale yellow */
+      margin: 0; padding: 20px;
+      color: #111827;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .game {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .column {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      min-height: 500px;
+    }
+    .word, .definition {
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #f9fafb;
+      cursor: grab;
+    }
+    .definition {
+      background: #f3f4f6;
+      min-height: 50px;
+    }
+    .definition.correct {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .definition.incorrect {
+      animation: shake 0.3s;
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+    .status {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Word Matching Game — Words Starting with C</h1>
+  <div class="game">
+    <div class="column" id="words"></div>
+    <div class="column" id="definitions"></div>
+  </div>
+  <div class="status" id="status">Matches: 0 / 60</div>
+  <button onclick="resetGame()">Reset Game</button>
+
+<script>
+const CARDS = [
+  {w:"Capacity", d:"The ability to do something; the amount something can hold"},
+  {w:"Category", d:"A group of things that are similar"},
+  {w:"Cease", d:"To stop."},
+  {w:"Circumstance", d:"A situation or condition"},
+  {w:"Cite", d:"To mention something as proof or an example"},
+  {w:"Civil", d:"Related to citizens or society (not military or religious)"},
+  {w:"Clarify", d:"To make something easier to understand."},
+  {w:"Classic", d:"Well-known and of high quality, often lasting a long time."},
+  {w:"Clause", d:"A part of a sentence; rule in a contract"},
+  {w:"Coherent", d:"Clear and easy to understand."},
+  {w:"Coincide", d:"To happen at the same time."},
+  {w:"Collapse", d:"To fall down or fail suddenly."},
+  {w:"Colleague", d:"A person you work with."},
+  {w:"Commence", d:"To start."},
+  {w:"Comment", d:"A spoken or written opinion"},
+  {w:"Commission", d:"A group given a task, or money paid for selling something"},
+  {w:"Commit", d:"To promise to do something, or to do something seriously"},
+  {w:"Commitment", d:"Making a promise "},
+  {w:"Commodity", d:"A product that can be bought and sold."},
+  {w:"Compatible", d:"Able to work well together."},
+  {w:"Compensate", d:"To give something (like money or help) to make up for something bad"},
+  {w:"Compile", d:"To collect information from different places into one."},
+  {w:"Complement", d:"Something that goes well with or completes something else."},
+  {w:"Complex", d:"Complicated or hard to understand"},
+  {w:"Component", d:"A part of something"},
+  {w:"Compound", d:"Made of two or more parts joined together"},
+  {w:"Comprehensive", d:"Covering everything; complete."},
+  {w:"Comprise", d:"To include or be made up of parts."},
+  {w:"Compute", d:"To calculate or work out"},
+  {w:"Conceive", d:"To think of or imagine something."},
+  {w:"Conclude", d:"To finish or decide something"},
+  {w:"Concurrent", d:"Happening at the same time."},
+  {w:"Conduct", d:"To lead or do something"},
+  {w:"Confer", d:"To talk and exchange ideas, often to make a decision"},
+  {w:"Confine", d:"To keep something within limits."},
+  {w:"Confirm", d:"To show or say that something is true."},
+  {w:"Conflict", d:"A fight, problem, or disagreement between people or ideas"},
+  {w:"Conform", d:"To follow rules or match others’ behavior."},
+  {w:"Consent", d:"To give permission"},
+  {w:"Consequent", d:"Happening as a result"},
+  {w:"Considerable", d:"A large amount or very noticeable"},
+  {w:"Consist", d:"to be made up of"},
+  {w:"Constant", d:"Happening all the time or staying the same"},
+  {w:"Constitute", d:"forms a part of a whole"},
+  {w:"Constrain", d:"To limit or control something"},
+  {w:"Construct", d:"To build something"},
+  {w:"Consult", d:"To ask someone for advice or information"},
+  {w:"Consume", d:"To use or eat something"},
+  {w:"Contemporary", d:"From the present time; modern."},
+  {w:"Context", d:"the conditions that form the environment/setting of an idea or event"},
+  {w:"Contract", d:"a legal agreement"},
+  {w:"Contradict", d:"To say the opposite of something."},
+  {w:"Contrary", d:"Opposite in nature or meaning."},
+  {w:"Contrast", d:"To show how things are different"},
+  {w:"Contribute", d:"To give or add something"},
+  {w:"Controversy", d:"A strong disagreement."},
+  {w:"Convene", d:"To bring people together for a meeting"},
+  {w:"Converse", d:"The opposite."},
+  {w:"Convert", d:"To change from one form to another."},
+  {w:"Convince", d:"To make someone believe or agree with you."},
+  {w:"Cooperate", d:"To work together with someone"},
+  {w:"Coordinate", d:"To organise people or things so they work well together"},
+  {w:"Core", d:"The most important or central part"},
+  {w:"Corporate", d:"Related to a company or business"},
+  {w:"Correspond", d:"To match or be similar; to exchange letters/messages"},
+  {w:"Credit", d:"Recognition or praise; money on an account"},
+  {w:"Criteria", d:"Rules or standards used to judge something"},
+  {w:"Crucial", d:"Very important."},
+  {w:"Culture", d:"The beliefs, customs, and art of a group of people"}
+];
+
+let matches = 0;
+
+function shuffle(arr) {
+  return arr.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+}
+
+function initGame() {
+  matches = 0;
+  document.getElementById('words').innerHTML = '';
+  document.getElementById('definitions').innerHTML = '';
+  updateStatus();
+
+  CARDS.forEach(card => {
+    let wordDiv = document.createElement('div');
+    wordDiv.className = 'word';
+    wordDiv.textContent = card.w;
+    wordDiv.draggable = true;
+    wordDiv.dataset.word = card.w;
+    wordDiv.addEventListener('dragstart', dragStart);
+    document.getElementById('words').appendChild(wordDiv);
+  });
+
+  shuffle(CARDS).forEach(card => {
+    let defDiv = document.createElement('div');
+    defDiv.className = 'definition';
+    defDiv.textContent = card.d;
+    defDiv.dataset.word = card.w;
+    defDiv.addEventListener('dragover', dragOver);
+    defDiv.addEventListener('drop', drop);
+    document.getElementById('definitions').appendChild(defDiv);
+  });
+}
+
+function dragStart(e) {
+  e.dataTransfer.setData('text/plain', e.target.dataset.word);
+}
+
+function dragOver(e) {
+  e.preventDefault();
+}
+
+function drop(e) {
+  e.preventDefault();
+  let draggedWord = e.dataTransfer.getData('text/plain');
+  let targetWord = e.target.dataset.word;
+
+  if (draggedWord === targetWord) {
+    e.target.classList.add('correct');
+    e.target.textContent = draggedWord + " — " + e.target.textContent;
+    matches++;
+    updateStatus();
+    // remove draggable word
+    let draggedEl = document.querySelector(`.word[data-word="${draggedWord}"]`);
+    if (draggedEl) draggedEl.remove();
+  } else {
+    e.target.classList.add('incorrect');
+    setTimeout(() => e.target.classList.remove('incorrect'), 400);
+  }
+}
+
+function updateStatus() {
+  document.getElementById('status').textContent = `Matches: ${matches} / ${CARDS.length}`;
+}
+
+function resetGame() {
+  initGame();
+}
+
+initGame();
+</script>
+</body>
+</html>
